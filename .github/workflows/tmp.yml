@@ -13,10 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, suite: correctness, targets: "build_correctness", label: "^correctness$", py: cpython-3.12-linux-x86_64-gnu, preset: ci-linux-x86-64 }
-          - { os: ubuntu-24.04, suite: other, targets: "build_error build_warning build_runtime_internal fuzz_solve", label: "^(error|warning|runtime_internal)$", py: cpython-3.12-linux-x86_64-gnu, preset: ci-linux-x86-64 }
-          - { os: macos-15, suite: correctness, targets: "build_correctness", label: "^correctness$", py: cpython-3.12-macos-aarch64-none, preset: ci-macos-arm-64 }
-          - { os: macos-15, suite: other, targets: "build_error build_warning build_runtime_internal fuzz_solve", label: "^(error|warning|runtime_internal)$", py: cpython-3.12-macos-aarch64-none, preset: ci-macos-arm-64 }
+          - { os: ubuntu-24.04, suite: other, targets: "build_warning build_runtime_internal fuzz_solve", label: "^(warning|runtime_internal)$", py: cpython-3.12-linux-x86_64-gnu, preset: ci-linux-x86-64 }
+          - { os: macos-15, suite: other, targets: "build_warning build_runtime_internal fuzz_solve", label: "^(warning|runtime_internal)$", py: cpython-3.12-macos-aarch64-none, preset: ci-macos-arm-64 }
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
