@@ -1,0 +1,36 @@
+name: tmp-9798
+on:
+  push:
+    branches: [ tmp-ci-9798 ]
+permissions:
+  contents: read
+jobs:
+  t:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, py: cpython-3.12-linux-x86_64-gnu, preset: ci-linux-x86-64 }
+          - { os: macos-26, py: cpython-3.12-macos-aarch64-none, preset: ci-macos-arm-64 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - if: runner.os == 'Linux'
+        run: .github/scripts/apt-install.sh libpng-dev libjpeg-dev zstd
+      - run: |
+          uv sync --frozen --python ${{ matrix.py }} --group ci-llvm-22 --no-install-workspace
+          echo "${GITHUB_WORKSPACE}/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=${GITHUB_WORKSPACE}/.venv" >> "$GITHUB_ENV"
+      - run: echo "Halide_LLVM_ROOT=$(halide-llvm --prefix)" >> "$GITHUB_ENV"
+      - run: cmake --preset ${{ matrix.preset }} -DHalide_TARGET=host -DWITH_TUTORIALS=OFF -DWITH_PYTHON_BINDINGS=OFF
+      - name: Build and run the two changed tests first
+        run: |
+          cmake --build build --target correctness_solve correctness_trim_no_ops
+          ctest --test-dir build --output-on-failure -R "^correctness_(solve|trim_no_ops)$"
+      - name: Correctness and internal suites
+        run: |
+          cmake --build build --target build_correctness build_internal
+          ctest --test-dir build --output-on-failure -L "correctness|internal" -j 4
