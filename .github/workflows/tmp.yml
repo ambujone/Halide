@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, suite: autoscheduler, targets: "Halide_Mullapudi2016 correctness_auto_schedule_no_parallel correctness_auto_schedule_no_reorder", label: "^(warning|runtime_internal)$", py: cpython-3.12-linux-x86_64-gnu, preset: ci-linux-x86-64 }
-          - { os: macos-15, suite: autoscheduler, targets: "Halide_Mullapudi2016 correctness_auto_schedule_no_parallel correctness_auto_schedule_no_reorder", label: "^(warning|runtime_internal)$", py: cpython-3.12-macos-aarch64-none, preset: ci-macos-arm-64 }
+          - { os: macos-15, suite: rest, targets: "Halide_Mullapudi2016 correctness_auto_schedule_no_parallel correctness_auto_schedule_no_reorder build_warning build_runtime_internal fuzz_solve", py: cpython-3.12-macos-aarch64-none, preset: ci-macos-arm-64 }
+          - { os: macos-26, suite: rest, targets: "Halide_Mullapudi2016 correctness_auto_schedule_no_parallel correctness_auto_schedule_no_reorder build_warning build_runtime_internal fuzz_solve", py: cpython-3.12-macos-aarch64-none, preset: ci-macos-arm-64 }
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -34,3 +34,5 @@ jobs:
         run: |
           cmake --build build --target ${{ matrix.targets }}
           ctest --test-dir build --output-on-failure --no-tests=error -R "^correctness_auto_schedule_no_(parallel|reorder)$"
+          ctest --test-dir build --output-on-failure --no-tests=error -L "^(warning|runtime_internal)$" -j 3
+          ctest --test-dir build --output-on-failure --no-tests=error -R "^fuzz_solve$"
